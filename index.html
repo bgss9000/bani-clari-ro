@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bani Clari RO — Simulator Rambursare Anticipată &amp; Buget în LEI</title>
+  <meta name="description" content="Aplicație mobilă gratuită pentru iPhone și Android: simulează rambursarea anticipată a creditului în LEI, organizează bugetul 50/30/20 și urmărește obiectivele de economii. 100% privat, direct pe telefon." />
+  <meta name="theme-color" content="#065F46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bani Clari" />
+
+  <meta property="og:title" content="Bani Clari RO — Câți ani tai din credit cu +500 lei/lună?" />
+  <meta property="og:description" content="Simulator instant de rambursare anticipată credit în LEI, buget personal și obiective. Funcționează pe iPhone și Android, fără cont bancar." />
+  <meta property="og:type" content="website" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-icon" src="./icons/icon-192.png" alt="Logo Bani Clari RO" />
+        <div class="brand-text">
+          <span class="brand-title">Bani Clari</span>
+          <span class="brand-sub">Privat pe telefon • LEI</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="headerProChip" class="status-chip status-chip--upgrade" type="button">
+          Deblochează PRO
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="app-main">
+      <!-- ==================== TAB 1: CREDIT ==================== -->
+      <section id="panelCredit" class="tab-panel is-active" aria-label="Simulator credit">
+        <div class="section-head">
+          <h1 class="page-title">Simulator Rambursare Credit</h1>
+          <p class="page-desc">Vezi exact câți lei dobândă și câți ani tai din credit dacă plătești în plus.</p>
+        </div>
+
+        <!-- Quick Romanian Presets -->
+        <div class="preset-row" role="group" aria-label="Exemple rapide de credite">
+          <button class="preset-btn is-active" type="button" data-loan-preset="250000,6.5,25,500">Ipotecar 250K</button>
+          <button class="preset-btn" type="button" data-loan-preset="400000,6.9,30,700">Apartament 400K</button>
+          <button class="preset-btn" type="button" data-loan-preset="60000,9.9,5,400">Nevoi Personale 60K</button>
+        </div>
+
+        <!-- Hero Impact Summary -->
+        <div class="hero-card">
+          <div class="hero-eyebrow">Economisești dobândă bancară</div>
+          <div class="hero-amount num">
+            <span id="heroSavedInterest">0</span>
+            <span class="hero-amount-unit">lei</span>
+          </div>
+          <div id="heroSavedTime" class="hero-highlight">Scapi cu 0 luni mai devreme</div>
+
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-metric-label">Rata lunară actuală</div>
+              <div id="heroMonthlyPayment" class="hero-metric-val num">0 lei</div>
+            </div>
+            <div>
+              <div class="hero-metric-label">Credit achitat în</div>
+              <div id="heroNewDuration" class="hero-metric-val num">0 ani</div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="btnCopyLoanSummary" class="hero-btn" type="button">Copiază rezultatul</button>
+            <button id="btnSaveLoan" class="hero-btn" type="button">Salvează creditul</button>
+          </div>
+        </div>
+
+        <!-- Loan Controls -->
+        <div class="card">
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="inputPrincipal">Sold rămas credit</label>
+              <div class="field-input-wrap">
+                <input id="inputPrincipal" class="field-num num" type="number" min="5000" max="1500000" step="5000" value="250000" />
+                <span class="field-unit">lei</span>
+              </div>
+            </div>
+            <input id="sliderPrincipal" class="range-slider" type="range" min="10000" max="1000000" step="5000" value="250000" aria-label="Sold rămas credit" />
+            <div class="range-scale"><span>10.000 lei</span><span>500.000 lei</span><span>1.000.000 lei</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="inputRate">Dobândă anuală (DAE / IRCC)</label>
+              <div class="field-input-wrap">
+                <input id="inputRate" class="field-num field-num--short num" type="number" min="1" max="25" step="0.1" value="6.5" />
+                <span class="field-unit">%</span>
+              </div>
+            </div>
+            <input id="sliderRate" class="range-slider" type="range" min="2" max="18" step="0.1" value="6.5" aria-label="Dobândă anuală" />
+            <div class="range-scale"><span>2%</span><span>10%</span><span>18%</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="inputYears">Perioadă rămasă</label>
+              <div class="field-input-wrap">
+                <input id="inputYears" class="field-num field-num--short num" type="number" min="1" max="35" step="1" value="25" />
+                <span class="field-unit">ani</span>
+              </div>
+            </div>
+            <input id="sliderYears" class="range-slider" type="range" min="1" max="35" step="1" value="25" aria-label="Perioadă rămasă" />
+            <div class="range-scale"><span>1 an</span><span>15 ani</span><span>35 ani</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="inputExtraMonthly">Plată anticipată lunară</label>
+              <div class="field-input-wrap">
+                <input id="inputExtraMonthly" class="field-num num" type="number" min="0" max="20000" step="50" value="500" />
+                <span class="field-unit">lei/lună</span>
+              </div>
+            </div>
+            <input id="sliderExtraMonthly" class="range-slider" type="range" min="0" max="5000" step="50" value="500" aria-label="Plată anticipată lunară" />
+            <div class="range-scale"><span>0 lei</span><span>2.500 lei</span><span>5.000 lei</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <span class="field-label">Tip rambursare anticipată</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Strategie rambursare">
+              <button id="stratReduceTerm" class="seg-btn is-active" type="button">Scădere perioadă</button>
+              <button id="stratReducePayment" class="seg-btn" type="button">Scădere rată</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Comparison & Chart -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Comparație dobândă totală</h2>
+            <span id="payoffDateLabel" class="card-sub">Finalizare estimată</span>
+          </div>
+
+          <div class="compare-bars">
+            <div>
+              <div class="bar-row-top">
+                <span>Fără plată anticipată</span>
+                <span id="barBaseInterestVal" class="num" style="color: var(--danger);">0 lei</span>
+              </div>
+              <div class="bar-track">
+                <div id="barBaseInterest" class="bar-fill bar-fill--danger" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="bar-row-top">
+                <span>Cu strategia ta</span>
+                <span id="barNewInterestVal" class="num" style="color: var(--positive);">0 lei</span>
+              </div>
+              <div class="bar-track">
+                <div id="barNewInterest" class="bar-fill bar-fill--emerald" style="width: 60%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background: #9ca3af;"></i>Fără anticipată</span>
+              <span><i class="legend-dot" style="background: #059669;"></i>Cu anticipată</span>
+            </div>
+            <svg id="loanBalanceChart" class="svg-chart" viewBox="0 0 360 150" role="img" aria-label="Grafic evoluție sold credit"></svg>
+          </div>
+        </div>
+
+        <!-- PRO Feature: Lump Sum Simulator -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Rambursare unică (bonus / economii)</h2>
+            <span id="lumpSumBadge" class="pro-tag">PRO</span>
+          </div>
+          <div id="lumpSumLocked" class="pro-lock-box">
+            <div class="pro-lock-text">
+              <strong>Ce se întâmplă dacă depui 15.000 lei azi?</strong>
+              Combină plata unică cu plata lunară și vezi impactul real instant.
+            </div>
+            <button class="btn btn--primary btn--sm" type="button" data-open-pro>PRO</button>
+          </div>
+          <div id="lumpSumUnlocked" class="hidden">
+            <div class="field">
+              <div class="field-top">
+                <label class="field-label" for="inputLumpSum">Sumă unică depusă</label>
+                <div class="field-input-wrap">
+                  <input id="inputLumpSum" class="field-num num" type="number" min="0" max="500000" step="1000" value="0" />
+                  <span class="field-unit">lei</span>
+                </div>
+              </div>
+              <input id="sliderLumpSum" class="range-slider" type="range" min="0" max="100000" step="1000" value="0" aria-label="Sumă unică depusă" />
+            </div>
+            <div class="field">
+              <div class="field-top">
+                <label class="field-label" for="inputLumpMonth">În luna #</label>
+                <div class="field-input-wrap">
+                  <input id="inputLumpMonth" class="field-num field-num--short num" type="number" min="1" max="360" step="1" value="1" />
+                  <span class="field-unit">lună</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedule & CSV Export -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Scadențar lună-cu-lună</h2>
+            <button id="btnExportScheduleCsv" class="btn btn--secondary btn--sm" type="button">Export Excel</button>
+          </div>
+          <div class="table-scroll">
+            <table class="sched-table">
+              <thead>
+                <tr>
+                  <th>Luna</th>
+                  <th>Rată</th>
+                  <th>Dobândă</th>
+                  <th>Anticipat</th>
+                  <th>Sold rămas</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+          <div id="scheduleProBanner" class="pro-lock-box" style="margin-top: 12px;">
+            <div class="pro-lock-text">
+              <strong>Vezi toate lunile + Export Excel (CSV)</strong>
+              Gratuit vezi primele 6 luni. Cu PRO ai tot scadențarul și export complet.
+            </div>
+            <button class="btn btn--primary btn--sm" type="button" data-open-pro>Deblochează</button>
+          </div>
+        </div>
+
+        <!-- Saved Loans -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Creditele mele salvate</h2>
+            <span id="savedLoansCount" class="card-sub">0 salvate</span>
+          </div>
+          <div id="savedLoansList" class="saved-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: BUGET ==================== -->
+      <section id="panelBudget" class="tab-panel" aria-label="Buget personal lunar">
+        <div class="section-head">
+          <h2 class="page-title">Buget Lunar în LEI</h2>
+          <p class="page-desc">Împarte salariul inteligent și vezi exact unde se duc banii în fiecare lună.</p>
+        </div>
+
+        <!-- Month Selector -->
+        <div class="month-bar">
+          <button id="btnPrevMonth" class="month-nav" type="button" aria-label="Luna anterioară">‹</button>
+          <span id="currentMonthLabel" class="month-label">Decembrie 2026</span>
+          <button id="btnNextMonth" class="month-nav" type="button" aria-label="Luna următoare">›</button>
+        </div>
+
+        <!-- Income & Summary -->
+        <div class="card">
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="inputIncome">Venit net lunar</label>
+              <div class="field-input-wrap">
+                <input id="inputIncome" class="field-num num" type="number" min="0" max="500000" step="100" value="6500" />
+                <span class="field-unit">lei</span>
+              </div>
+            </div>
+            <div class="preset-row" style="margin-top: 8px; margin-bottom: 0;">
+              <button class="preset-btn" type="button" data-income-preset="4500">4.500 lei</button>
+              <button class="preset-btn" type="button" data-income-preset="6500">6.500 lei</button>
+              <button class="preset-btn" type="button" data-income-preset="9000">9.000 lei</button>
+              <button class="preset-btn" type="button" data-income-preset="12000">12.000 lei</button>
+            </div>
+          </div>
+
+          <div class="summary-strip">
+            <div class="sum-tile">
+              <div class="sum-tile-k">Cheltuit</div>
+              <div id="sumSpent" class="sum-tile-v num">0 lei</div>
+            </div>
+            <div class="sum-tile">
+              <div class="sum-tile-k">Rămas</div>
+              <div id="sumRemaining" class="sum-tile-v sum-tile-v--pos num">0 lei</div>
+            </div>
+            <div class="sum-tile">
+              <div class="sum-tile-k">Rată economii</div>
+              <div id="sumSavingsRate" class="sum-tile-v num">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 50 / 30 / 20 Breakdown -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Regula 50 / 30 / 20</h2>
+            <button id="btnToggleCustomSplit" class="btn btn--secondary btn--sm" type="button">Personalizează</button>
+          </div>
+
+          <div id="customSplitEditor" class="hidden" style="margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
+            <div class="inline-split-grid">
+              <div>
+                <label class="small-label" for="splitNevoi">Nevoi %</label>
+                <input id="splitNevoi" class="input-text num" type="number" min="0" max="100" value="50" />
+              </div>
+              <div>
+                <label class="small-label" for="splitDorinte">Dorințe %</label>
+                <input id="splitDorinte" class="input-text num" type="number" min="0" max="100" value="30" />
+              </div>
+              <div>
+                <label class="small-label" for="splitEconomii">Economii %</label>
+                <input id="splitEconomii" class="input-text num" type="number" min="0" max="100" value="20" />
+              </div>
+            </div>
+            <button id="btnSaveSplit" class="btn btn--primary btn--sm btn--full" style="margin-top: 10px;" type="button">Salvează procentele (Total 100%)</button>
+          </div>
+
+          <div class="bucket-list">
+            <div>
+              <div class="bucket-head">
+                <span class="bucket-name">Nevoi (<span id="lblPctNevoi">50</span>%)</span>
+                <span id="valBucketNevoi" class="bucket-vals num">0 / 3.250 lei</span>
+              </div>
+              <div class="bar-track"><div id="barBucketNevoi" class="bar-fill bar-fill--slate" style="width: 0%;"></div></div>
+            </div>
+            <div>
+              <div class="bucket-head">
+                <span class="bucket-name">Dorințe (<span id="lblPctDorinte">30</span>%)</span>
+                <span id="valBucketDorinte" class="bucket-vals num">0 / 1.950 lei</span>
+              </div>
+              <div class="bar-track"><div id="barBucketDorinte" class="bar-fill bar-fill--amber" style="width: 0%;"></div></div>
+            </div>
+            <div>
+              <div class="bucket-head">
+                <span class="bucket-name">Economii &amp; Anticipat (<span id="lblPctEconomii">20</span>%)</span>
+                <span id="valBucketEconomii" class="bucket-vals num">0 / 1.300 lei</span>
+              </div>
+              <div class="bar-track"><div id="barBucketEconomii" class="bar-fill bar-fill--emerald" style="width: 0%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Expense -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Adaugă cheltuială</h2>
+            <span id="expenseLimitTag" class="card-sub">0 / 10 gratuite</span>
+          </div>
+          <form id="expenseForm">
+            <div class="form-grid">
+              <div>
+                <label class="small-label" for="expAmount">Sumă (lei)</label>
+                <input id="expAmount" class="input-text num" type="number" min="1" step="any" placeholder="ex. 240" required />
+              </div>
+              <div>
+                <label class="small-label" for="expCategory">Categorie</label>
+                <select id="expCategory" class="input-select">
+                  <option value="Chirie / Rată|nevoi">Chirie / Rată</option>
+                  <option value="Supermarket|nevoi">Supermarket</option>
+                  <option value="Utilități &amp; Facturi|nevoi">Utilități &amp; Facturi</option>
+                  <option value="Transport / Benzină|nevoi">Transport / Benzină</option>
+                  <option value="Sănătate|nevoi">Sănătate</option>
+                  <option value="Ieșiri &amp; Cafea|dorinte">Ieșiri &amp; Cafea</option>
+                  <option value="Shopping &amp; Abonamente|dorinte">Shopping &amp; Abonamente</option>
+                  <option value="Vacanță &amp; Timp liber|dorinte">Vacanță &amp; Timp liber</option>
+                  <option value="Economii / Investiții|economii">Economii / Investiții</option>
+                  <option value="Plată anticipată credit|economii">Plată anticipată credit</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 10px;">
+              <label class="small-label" for="expNote">Notă scurtă (opțional)</label>
+              <input id="expNote" class="input-text" type="text" maxlength="60" placeholder="ex. Cumpărături Lidl, factură curent..." />
+            </div>
+            <button class="btn btn--primary btn--full" type="submit">+ Adaugă în buget</button>
+          </form>
+        </div>
+
+        <!-- Expenses List -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Cheltuieli luna aceasta</h2>
+            <button id="btnExportBudgetCsv" class="btn btn--secondary btn--sm" type="button">Export Excel</button>
+          </div>
+          <div id="expensesList" class="expense-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: OBIECTIVE ==================== -->
+      <section id="panelGoals" class="tab-panel" aria-label="Obiective de economii">
+        <div class="section-head">
+          <h2 class="page-title">Obiective de Economii</h2>
+          <p class="page-desc">Strânge bani cu un scop clar: fond de urgență, avans casă sau plată anticipată.</p>
+        </div>
+
+        <div id="goalsList"></div>
+
+        <!-- Add Goal Card -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Obiectiv nou</h2>
+            <span id="goalLimitTag" class="card-sub">1 gratuit • PRO nelimitat</span>
+          </div>
+          <div class="preset-row" style="margin-bottom: 12px;">
+            <button class="preset-btn" type="button" data-goal-preset="Fond de urgență,20000">Fond urgență</button>
+            <button class="preset-btn" type="button" data-goal-preset="Avans apartament,75000">Avans casă</button>
+            <button class="preset-btn" type="button" data-goal-preset="Rambursare anticipată,15000">Anticipat credit</button>
+            <button class="preset-btn" type="button" data-goal-preset="Vacanță de vară,8000">Vacanță</button>
+          </div>
+          <form id="goalForm">
+            <div style="margin-bottom: 10px;">
+              <label class="small-label" for="goalName">Nume obiectiv</label>
+              <input id="goalName" class="input-text" type="text" maxlength="50" placeholder="ex. Fond de urgență (3 salarii)" required />
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="small-label" for="goalTarget">Țintă (lei)</label>
+                <input id="goalTarget" class="input-text num" type="number" min="100" step="100" placeholder="20000" required />
+              </div>
+              <div>
+                <label class="small-label" for="goalCurrent">Strânși deja (lei)</label>
+                <input id="goalCurrent" class="input-text num" type="number" min="0" step="50" value="0" />
+              </div>
+            </div>
+            <button class="btn btn--primary btn--full" type="submit">+ Creează obiectiv</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PRO & INSTALARE ==================== -->
+      <section id="panelPro" class="tab-panel" aria-label="Instalare aplicație și PRO">
+        <div class="section-head">
+          <h2 class="page-title">Instalare &amp; Bani Clari PRO</h2>
+          <p class="page-desc">Adaugă aplicația pe ecranul telefonului și deblochează toate funcțiile o singură dată.</p>
+        </div>
+
+        <!-- PRO Upgrade & License Activation -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Bani Clari PRO</h2>
+            <span id="proPlanPill" class="pro-tag">35 lei • o singură dată</span>
+          </div>
+          <p id="proHeadlineDesc" class="card-sub" style="color: var(--ink-secondary); font-size: 13.5px;">
+            Fără abonament lunar. Plătești o singură dată și ai toate funcțiile deblocate pe viață.
+          </p>
+
+          <ul class="benefit-list">
+            <li><span class="benefit-check">✓</span><span>Simulator rambursare unică (bonus / economii) + lunar</span></li>
+            <li><span class="benefit-check">✓</span><span>Scadențar complet lună-cu-lună + Export Excel (CSV)</span></li>
+            <li><span class="benefit-check">✓</span><span>Salvezi și compari credite multiple (Ipotecar + Nevoi)</span></li>
+            <li><span class="benefit-check">✓</span><span>Cheltuieli nelimitate, istoric pe luni &amp; procente buget custom</span></li>
+            <li><span class="benefit-check">✓</span><span>Obiective de economii nelimitate + Backup JSON</span></li>
+          </ul>
+
+          <div id="proUpgradeArea">
+            <a id="btnBuyPro" class="btn btn--primary btn--full" href="https://brighttools22.gumroad.com/" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+              Cumpără codul PRO (35 lei / €7)
+            </a>
+
+            <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);">
+              <label class="small-label" for="inputLicenseKey">Ai deja codul de licență de pe Gumroad?</label>
+              <div class="license-form">
+                <input id="inputLicenseKey" class="input-text" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" />
+                <button id="btnActivateLicense" class="btn btn--secondary" type="button">Activează</button>
+              </div>
+              <div id="licenseMsg" class="license-msg" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div id="proActiveBox" class="hidden" style="padding: 14px; border-radius: 14px; background: var(--brand-soft); border: 1px solid var(--brand-border);">
+            <div style="font-size: 14px; font-weight: 800; color: var(--brand);">Bani Clari PRO este activ pe acest telefon ✓</div>
+            <div id="proActiveMeta" style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 4px;">Toate funcțiile sunt deblocate.</div>
+            <button id="btnDeactivateLicense" class="btn btn--secondary btn--sm" style="margin-top: 10px;" type="button">Dezactivează licența de pe acest dispozitiv</button>
+          </div>
+        </div>
+
+        <!-- Install on iPhone & Android -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Instalează pe telefon (iOS &amp; Android)</h2>
+            <span id="installStatusBadge" class="pro-tag pro-tag--unlocked">Gratuit</span>
+          </div>
+          <p class="card-sub" style="line-height: 1.45; color: var(--ink-secondary);">
+            Funcționează ca o aplicație normală, direct pe ecranul principal — inclusiv fără internet.
+          </p>
+
+          <button id="btnPwaInstall" class="btn btn--primary btn--full hidden" style="margin-top: 12px;" type="button">
+            Instalează Bani Clari pe telefon
+          </button>
+
+          <div id="iosInstallSteps">
+            <p style="margin-top: 12px; font-size: 13px; font-weight: 800; color: var(--ink-primary);">Pe iPhone (Safari):</p>
+            <ol class="step-list">
+              <li><span class="step-num">1</span><span>Apasă butonul <strong>Share</strong> (pătratul cu săgeată în sus) din bara de jos a Safari.</span></li>
+              <li><span class="step-num">2</span><span>Derulează și alege <strong>Add to Home Screen</strong> (Adaugă pe ecranul principal).</span></li>
+              <li><span class="step-num">3</span><span>Apasă <strong>Add</strong> — iconița Bani Clari apare direct pe telefon.</span></li>
+            </ol>
+            <p style="margin-top: 14px; font-size: 13px; font-weight: 800; color: var(--ink-primary);">Pe Android (Chrome):</p>
+            <ol class="step-list">
+              <li><span class="step-num">1</span><span>Apasă cele <strong>3 puncte (⋮)</strong> din colțul dreapta-sus.</span></li>
+              <li><span class="step-num">2</span><span>Alege <strong>Instalează aplicația</strong> sau <strong>Adaugă pe ecranul principal</strong>.</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Privacy & Backup -->
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">Confidențialitate &amp; Backup</h2>
+          </div>
+          <p class="card-sub" style="color: var(--ink-secondary); font-size: 13px; line-height: 1.45; margin-bottom: 12px;">
+            Datele tale financiare NU ajung pe niciun server și NU cerem acces la contul bancar. Totul rămâne salvat local, doar în telefonul tău.
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="btnExportBackup" class="btn btn--secondary btn--sm" type="button">Descarcă Backup</button>
+            <label class="btn btn--secondary btn--sm" style="cursor: pointer;">
+              Importă Backup
+              <input id="inputImportBackup" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btnResetData" class="btn btn--secondary btn--sm" style="color: var(--danger);" type="button">Resetează date</button>
+          </div>
+          <p style="margin-top: 14px; font-size: 12px; color: var(--ink-muted);">
+            Întrebări sau sugestii? Scrie-ne la <a id="supportEmailLink" href="mailto:andradagolici@gmail.com" style="color: var(--brand); font-weight: 700;">andradagolici@gmail.com</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="tab-bar" aria-label="Navigație principală">
+      <button class="tab-btn is-active" type="button" data-tab="panelCredit">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>
+        <span>Credit</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="panelBudget">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M16 15h2"/></svg>
+        <span>Buget</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="panelGoals">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+        <span>Obiective</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="panelPro">
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.2L22 9.2l-5 4.9 1.2 6.9L12 17.7 5.8 21 7 14.1 2 9.2l7.1-1z"/></svg>
+        <span>PRO / App</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./finance.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
