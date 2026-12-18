@@ -23,6 +23,8 @@ const simTerm = FIN.simulateLoan({
 assert.ok(simTerm.interestSaved > 90000, `Expected >90k interest saved, got ${simTerm.interestSaved}`);
 assert.ok(simTerm.monthsSaved >= 90, `Expected >=90 months saved, got ${simTerm.monthsSaved}`);
 assert.equal(simTerm.schedule[simTerm.schedule.length - 1].balance, 0);
+assert.ok(simTerm.baseRepayRatio > 2.0, `Expected baseRepayRatio > 2.0, got ${simTerm.baseRepayRatio}`);
+assert.ok(simTerm.newRepayRatio < simTerm.baseRepayRatio, "Early repayment must lower repay ratio");
 
 // 4. Reduce payment keeps full term (or close) and lowers monthly payment, still saves interest
 const simPay = FIN.simulateLoan({

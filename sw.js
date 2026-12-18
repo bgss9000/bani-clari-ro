@@ -1,7 +1,8 @@
-const CACHE_NAME = "bani-clari-ro-v1.0.0";
+const CACHE_NAME = "bani-clari-ro-v1.0.1";
 const ASSETS = [
   "./",
   "./index.html",
+  "./privacy.html",
   "./styles.css",
   "./config.js",
   "./finance.js",

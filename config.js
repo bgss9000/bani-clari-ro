@@ -3,7 +3,7 @@
 
 window.BANI_CLARI_CONFIG = {
   APP_NAME: "Bani Clari RO",
-  VERSION: "1.0.0",
+  VERSION: "1.0.1",
   CURRENCY: "lei",
   PRICE_LABEL: "35 lei (€7) • plată unică",
   SUPPORT_EMAIL: "andradagolici@gmail.com",
@@ -11,6 +11,7 @@ window.BANI_CLARI_CONFIG = {
   // Completează după publicarea produsului Bani Clari RO pe Gumroad:
   GUMROAD_PRODUCT_ID: "",
   GUMROAD_CHECKOUT_URL: "https://brighttools22.gumroad.com/",
+  MAX_LICENSE_USES: 5,
 
   // Limite versiune gratuită (Pro deblochează tot nelimitat)
   FREE_LIMITS: {

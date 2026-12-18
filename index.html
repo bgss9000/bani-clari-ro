@@ -24,6 +24,18 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- TikTok / Instagram In-App Browser Banner -->
+    <div id="inAppBanner" class="inapp-banner hidden" role="region" aria-label="Deschide în browser extern">
+      <div>
+        <strong>Deschide în Safari / Chrome</strong>
+        <span>Apasă <b>⋯</b> sus-dreapta → <b>Deschide în browser</b> ca să poți instala aplicația și să nu pierzi datele.</span>
+      </div>
+      <div class="inapp-actions">
+        <button id="btnCopyAppUrl" class="inapp-copy" type="button">Copiază link</button>
+        <button id="btnCloseInApp" class="inapp-close" type="button" aria-label="Închide">×</button>
+      </div>
+    </div>
+
     <!-- Top Header -->
     <header class="app-header">
       <div class="brand">
@@ -168,6 +180,17 @@
               <div class="bar-track">
                 <div id="barNewInterest" class="bar-fill bar-fill--emerald" style="width: 60%;"></div>
               </div>
+            </div>
+          </div>
+
+          <div class="ratio-strip">
+            <div class="ratio-line">
+              <span>Total băncii (fără anticipată):</span>
+              <span id="ratioBaseTotal" class="ratio-val ratio-val--danger num">0 lei</span>
+            </div>
+            <div class="ratio-line">
+              <span>Total băncii (cu strategia ta):</span>
+              <span id="ratioNewTotal" class="ratio-val ratio-val--pos num">0 lei</span>
             </div>
           </div>
 
@@ -477,6 +500,9 @@
                 <button id="btnActivateLicense" class="btn btn--secondary" type="button">Activează</button>
               </div>
               <div id="licenseMsg" class="license-msg" aria-live="polite"></div>
+              <p class="helper-note">
+                Păstrează codul din email (valabil pe până la 5 dispozitive proprii). Pe iPhone, după ce adaugi aplicația pe ecranul principal, îl poți reintroduce o dată în iconița instalată.
+              </p>
             </div>
           </div>
 
@@ -532,8 +558,10 @@
             </label>
             <button id="btnResetData" class="btn btn--secondary btn--sm" style="color: var(--danger);" type="button">Resetează date</button>
           </div>
-          <p style="margin-top: 14px; font-size: 12px; color: var(--ink-muted);">
+          <p style="margin-top: 14px; font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
             Întrebări sau sugestii? Scrie-ne la <a id="supportEmailLink" href="mailto:andradagolici@gmail.com" style="color: var(--brand); font-weight: 700;">andradagolici@gmail.com</a>
+            <br />
+            <a href="./privacy.html" style="color: var(--ink-secondary); font-weight: 700; text-decoration: underline;">Politica de Confidențialitate &amp; Termeni (calcule orientative)</a>
           </p>
         </div>
       </section>

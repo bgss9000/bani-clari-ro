@@ -158,16 +158,23 @@
         ? schedule[Math.min(1, schedule.length - 1)].payment
         : baseMonthlyPayment;
 
+    const baseTotalPaid = round2(P0 + baseTotalInterest);
+    const newTotalPaid = round2(P0 + totalInterest);
+    const baseRepayRatio = P0 > 0 ? round2(baseTotalPaid / P0) : 1;
+    const newRepayRatio = P0 > 0 ? round2(newTotalPaid / P0) : 1;
+
     return {
       principal: round2(P0),
       annualRatePct: rateAnnual,
       baseMonths: totalMonthsBase,
       baseMonthlyPayment: round2(baseMonthlyPayment),
       baseTotalInterest: round2(baseTotalInterest),
-      baseTotalPaid: round2(P0 + baseTotalInterest),
+      baseTotalPaid,
+      baseRepayRatio,
       newMonths: actualMonths,
       newTotalInterest: round2(totalInterest),
-      newTotalPaid: round2(P0 + totalInterest),
+      newTotalPaid,
+      newRepayRatio,
       totalExtraPaid: round2(totalExtraPaid),
       interestSaved: round2(interestSaved),
       monthsSaved,

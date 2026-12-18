@@ -224,6 +224,9 @@
     const ratio = sim.baseTotalInterest > 0 ? Math.max(4, (sim.newTotalInterest / sim.baseTotalInterest) * 100) : 0;
     $("barNewInterest").style.width = `${Math.min(100, ratio).toFixed(1)}%`;
 
+    $("ratioBaseTotal").textContent = `${FIN.formatLei(sim.baseTotalPaid)} (${sim.baseRepayRatio.toFixed(2).replace(".", ",")}×)`;
+    $("ratioNewTotal").textContent = `${FIN.formatLei(sim.newTotalPaid)} (${sim.newRepayRatio.toFixed(2).replace(".", ",")}×)`;
+
     $("stratReduceTerm").classList.toggle("is-active", state.loan.strategy === "reduce_term");
     $("stratReducePayment").classList.toggle("is-active", state.loan.strategy === "reduce_payment");
 
@@ -463,10 +466,11 @@
     msgEl.textContent = "";
 
     try {
+      const maxUses = Number(CFG.MAX_LICENSE_USES) || 5;
       const body = new URLSearchParams({
         product_id: CFG.GUMROAD_PRODUCT_ID,
         license_key: key,
-        increment_uses_count: "false",
+        increment_uses_count: "true",
       });
       const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
         method: "POST",
@@ -475,6 +479,11 @@
       });
       const data = await res.json();
       if (data && data.success && !(data.purchase && (data.purchase.refunded || data.purchase.chargebacked))) {
+        if (typeof data.uses === "number" && data.uses > maxUses) {
+          msgEl.textContent = `Acest cod a atins limita de ${maxUses} dispozitive. Scrie-ne la ${CFG.SUPPORT_EMAIL || "suport"} pentru resetare.`;
+          msgEl.className = "license-msg license-msg--err";
+          return;
+        }
         state.pro = {
           active: true,
           licenseKey: key,
@@ -577,7 +586,8 @@
 
     $("btnCopyLoanSummary").addEventListener("click", async () => {
       if (!lastSim) return;
-      const text = `Bani Clari RO — Cu +${FIN.formatLei(state.loan.extraMonthly)}/lună rambursare anticipată la un credit de ${FIN.formatLei(lastSim.principal)} (${lastSim.annualRatePct}%), economisesc ${FIN.formatLei(lastSim.interestSaved)} dobândă și scap cu ${FIN.formatDurationRo(lastSim.monthsSaved)} mai devreme!`;
+      const baseRatioStr = lastSim.baseRepayRatio.toFixed(2).replace(".", ",");
+      const text = `Bani Clari RO — La un credit de ${FIN.formatLei(lastSim.principal)} (${lastSim.annualRatePct}%), fără rambursare anticipată dai băncii ${FIN.formatLei(lastSim.baseTotalPaid)} (${baseRatioStr} lei la fiecare 1 leu împrumutat). Cu +${FIN.formatLei(state.loan.extraMonthly)}/lună economisesc ${FIN.formatLei(lastSim.interestSaved)} dobândă și scap cu ${FIN.formatDurationRo(lastSim.monthsSaved)} mai devreme!`;
       try {
         await navigator.clipboard.writeText(text);
         showToast("Rezultatul a fost copiat ✓");
@@ -907,6 +917,35 @@
     });
   }
 
+  function initInAppBanner() {
+    const ua = navigator.userAgent || "";
+    const params = new URLSearchParams(window.location.search);
+    const isInApp = /TikTok|musical_ly|BytedanceWebview|Instagram|FBAN|FBAV|Line\//i.test(ua) || params.get("preview_inapp") === "1";
+    const banner = $("inAppBanner");
+    if (!banner || !isInApp) return;
+
+    banner.classList.remove("hidden");
+    $("btnCloseInApp").addEventListener("click", () => banner.classList.add("hidden"));
+    $("btnCopyAppUrl").addEventListener("click", async () => {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      try {
+        await navigator.clipboard.writeText(cleanUrl);
+        showToast("Link copiat — lipește-l în Safari / Chrome ✓");
+      } catch (_) {
+        showToast("Deschide din meniul ⋯ sus-dreapta");
+      }
+    });
+  }
+
+  function initUrlKeyPrefill() {
+    const params = new URLSearchParams(window.location.search);
+    const urlKey = params.get("key");
+    if (urlKey && !isPro()) {
+      $("inputLicenseKey").value = urlKey.trim();
+      switchTab("panelPro");
+    }
+  }
+
   // Register Service Worker for offline PWA capability
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -916,5 +955,7 @@
 
   syncLoanInputsFromState();
   bindEvents();
+  initInAppBanner();
   renderAll();
+  initUrlKeyPrefill();
 })();
